@@ -43,7 +43,10 @@ fn main() {
 
     let (adjustment, neg) = match args.adjustment {
         Some(adjustment_str) => {
-            let adjustment = match parse_time(&adjustment_str.replace(&['+', '-'], "").replace('.', ","), 0) {
+            let adjustment = match parse_time(
+                &adjustment_str.replace(&['+', '-'], "").replace('.', ","),
+                0,
+            ) {
                 Ok(adjustment) => adjustment,
                 Err(err) => {
                     eprintln!("{}", err.message);
@@ -84,8 +87,13 @@ fn main() {
 
     for subtitle in subtitles.iter_mut() {
         if neg {
-            subtitle.from -= adjustment;
-            subtitle.to -= adjustment;
+            if adjustment > subtitle.from || adjustment > subtitle.to {
+                subtitle.from = 0;
+                subtitle.to = 0;
+            } else {
+                subtitle.from -= adjustment;
+                subtitle.to -= adjustment;
+            }
         } else {
             subtitle.from += adjustment;
             subtitle.to += adjustment;
@@ -218,7 +226,7 @@ fn parse_time(text: &str, index: usize) -> Result<u32, ParseError> {
 
     let mut millis = 0;
     if let Some(seconds_str) = number_strs_iter.next() {
-        let float_seconds = match seconds_str.parse::<f64>(){
+        let float_seconds = match seconds_str.parse::<f64>() {
             Ok(seconds) => seconds,
             Err(_) => {
                 return Err(ParseError {
@@ -268,7 +276,7 @@ fn parse_time(text: &str, index: usize) -> Result<u32, ParseError> {
         }
     }
 
-    Ok(hours * HOUR + minutes * MINUTE +  millis)
+    Ok(hours * HOUR + minutes * MINUTE + millis)
 }
 
 fn print_subtitles(subtitles: &[Subtitle]) -> String {

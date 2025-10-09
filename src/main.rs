@@ -135,7 +135,7 @@ struct ParseError {
     range: Range<usize>,
 }
 
-fn parse_srt(text: &str) -> Result<Vec<Subtitle>, ParseError> {
+fn parse_srt(text: &str) -> Result<Vec<Subtitle<'_>>, ParseError> {
     let mut subtitles: Vec<Subtitle> = vec![];
     let mut lines_iter = text.lines();
     let mut index = 0usize;
@@ -216,11 +216,9 @@ fn parse_time(text: &str, index: usize) -> Result<u32, ParseError> {
     number_strs.reverse();
     let mut number_strs_iter = number_strs.iter();
 
-    let mut seconds = 0;
     let mut millis = 0;
     if let Some(seconds_str) = number_strs_iter.next() {
-        let (seconds_str, millis_str) = seconds_str.split_once(',').unwrap_or((seconds_str, "0"));
-        seconds = match seconds_str.parse::<u32>() {
+        let float_seconds = match seconds_str.parse::<f64>(){
             Ok(seconds) => seconds,
             Err(_) => {
                 return Err(ParseError {
@@ -233,19 +231,7 @@ fn parse_time(text: &str, index: usize) -> Result<u32, ParseError> {
                 })
             }
         };
-        millis = match millis_str.parse::<u32>() {
-            Ok(millis) => millis,
-            Err(_) => {
-                return Err(ParseError {
-                    message: format!("Failed to parse {} as an integer", millis_str),
-                    reason: "Invalid millis".into(),
-                    range: Range {
-                        start: index,
-                        end: index + text.width(),
-                    },
-                })
-            }
-        }
+        millis = float_seconds as u32 * SECOND;
     }
 
     let mut minutes = 0;
@@ -282,7 +268,7 @@ fn parse_time(text: &str, index: usize) -> Result<u32, ParseError> {
         }
     }
 
-    Ok(hours * HOUR + minutes * MINUTE + seconds * SECOND + millis)
+    Ok(hours * HOUR + minutes * MINUTE +  millis)
 }
 
 fn print_subtitles(subtitles: &[Subtitle]) -> String {

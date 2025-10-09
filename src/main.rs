@@ -22,7 +22,8 @@ const ARROW_SEPARATOR: &str = " --> ";
 struct Arguments {
     /// The SRT file to adjust
     file: PathBuf,
-    /// The change in time (example: "-00:01" will subtract 1 second)
+    /// The change in time (example: "00:01" will add 1 second or "-12.5" will subtract 12 and a
+    /// half seconds)
     #[arg(short, long, value_name = "TIME")]
     adjustment: Option<String>,
     /// The output file (default: same as input file)
@@ -42,7 +43,7 @@ fn main() {
 
     let (adjustment, neg) = match args.adjustment {
         Some(adjustment_str) => {
-            let adjustment = match parse_time(&adjustment_str.replace(&['+', '-'], ""), 0) {
+            let adjustment = match parse_time(&adjustment_str.replace(&['+', '-'], "").replace('.', ","), 0) {
                 Ok(adjustment) => adjustment,
                 Err(err) => {
                     eprintln!("{}", err.message);

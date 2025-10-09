@@ -43,10 +43,7 @@ fn main() {
 
     let (adjustment, neg) = match args.adjustment {
         Some(adjustment_str) => {
-            let adjustment = match parse_time(
-                &adjustment_str.replace(&['+', '-'], "").replace('.', ","),
-                0,
-            ) {
+            let adjustment = match parse_time(&adjustment_str.replace(&['+', '-'], ""), 0) {
                 Ok(adjustment) => adjustment,
                 Err(err) => {
                     eprintln!("{}", err.message);
@@ -152,7 +149,7 @@ fn parse_srt(text: &str) -> Result<Vec<Subtitle<'_>>, ParseError> {
             Ok(number) => number,
             Err(_) => {
                 return Err(ParseError {
-                    message: format!("Failed to parse {:?} as an integer", number_line),
+                    message: format!("Failed to parse {:?} as a number", number_line),
                     reason: "Invalid subtitle number".into(),
                     range: Range {
                         start: index,
@@ -194,8 +191,11 @@ fn parse_srt(text: &str) -> Result<Vec<Subtitle<'_>>, ParseError> {
             }
         };
 
-        let from = parse_time(from_text, index)?;
-        let to = parse_time(to_text, index + from_text.width() + ARROW_SEPARATOR.width())?;
+        let from = parse_time(&from_text.replace(',', "."), index)?;
+        let to = parse_time(
+            &to_text.replace(',', "."),
+            index + from_text.width() + ARROW_SEPARATOR.width(),
+        )?;
 
         index += time_line.len() + 1;
 

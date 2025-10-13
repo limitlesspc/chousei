@@ -220,13 +220,13 @@ fn parse_srt(text: &str) -> Result<Vec<Subtitle<'_>>, ParseError> {
 }
 
 fn parse_time(text: &str, index: usize) -> Result<u32, ParseError> {
-    let mut number_strs: Vec<&str> = text.splitn(3, ':').collect();
+    let mut number_strs: Vec<&str> = text.trim().splitn(3, ':').collect();
     number_strs.reverse();
     let mut number_strs_iter = number_strs.iter();
 
     let mut millis = 0;
     if let Some(seconds_str) = number_strs_iter.next() {
-        let float_seconds = match seconds_str.parse::<f64>() {
+        let float_seconds = match seconds_str.trim_start_matches('0').parse::<f64>() {
             Ok(seconds) => seconds,
             Err(_) => {
                 return Err(ParseError {
